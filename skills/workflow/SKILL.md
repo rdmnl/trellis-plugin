@@ -1,33 +1,36 @@
 ---
 name: workflow
-description: Use when working in a Go service built with trellis (its go.mod has a tool line for github.com/rdmnl/trellis/scaffold, or it has internal/archtest and internal/modules), or when starting a new Go service with trellis. Covers where code goes, which scaffold command makes what, which files are generated, and how to fix an archtest failure.
+description: Use when working in a Go service built with trellis (its go.mod requires github.com/rdmnl/trellis/scaffold, or it has internal/archtest and internal/modules), or when starting a new Go service with trellis. Covers where code goes, which scaffold command makes what, which files are generated, and how to fix an archtest failure.
 license: Apache-2.0
 ---
 
 # Working in a trellis service
 
 A trellis service is a modular monolith of ports and adapters. The
-**scaffold** (`go tool scaffold`, pinned in `go.mod`) creates the structure
-and generates the wiring; the user runs it, and you write business code
-only. The **archtest**
-(`go test ./internal/archtest`) checks every architecture rule. The rules are
-the standard: when one fails, the code changes, never the rule.
+**scaffold**, a tool the project pins, creates the structure and generates
+the wiring. The **archtest**, part of the project's tests, checks every
+architecture rule. The rules are the standard: when one fails, the code
+changes, never the rule.
 
-## Who runs what
+## Who does what
 
-You never run the scaffold yourself. When the work needs a scaffold command,
-give the user the exact command, explain what it will create, and wait for
-them to run it before you go on. You write the code and run the project's
-tests (`go test ./...`); the user runs every `go tool scaffold` command.
+You write the code and run the project's tests. The user runs the scaffold.
+When the work needs new structure, tell the user which scaffold command to
+run, with its arguments, and what it will create; then wait until they have
+run it before you go on. Never run the scaffold yourself, and never make its
+structure by hand.
 
 ## Read the guide for the pinned version first
 
-The guide and the rules ship with the versions the project pins, as files in
-the Go module cache. They are the source of truth and beat anything below or
-anything you remember. They are in the Go module cache, under
-`github.com/rdmnl/trellis/`, at the versions `go.mod` requires: read
-`README.md` in the scaffold module's directory (the guide) and `rules.md` in
-the archtest module's directory (every rule, by number).
+The trellis guide and rules ship with the versions the project pins. They
+are the source of truth and beat anything below or anything you remember.
+Both are in the module cache, under `github.com/rdmnl/trellis/`, at the
+versions the project requires:
+
+- `README.md` in the scaffold module is the guide. Its "Commands" section
+  gives the exact form of every scaffold command.
+- `rules.md` in the archtest module lists every rule, by number.
+
 Before changing a part of the service (data, auth, tenancy, jobs, events,
 gateways, configuration, errors, tests), read that section of the guide.
 Scaffold errors and archtest failures name the section or rule to read.
@@ -35,31 +38,32 @@ Scaffold errors and archtest failures name the section or rule to read.
 ## The loop
 
 1. Read the guide's section for what you are about to change.
-2. If it needs new structure, give the user the scaffold command (below),
-   and wait until they have run it. Never make that structure by hand.
+2. If it needs new structure, tell the user the scaffold command (below)
+   and wait until they have run it.
 3. Write business code in the files that are yours.
-4. Run `go test ./...`. It includes the archtest.
+4. Run the project's tests. They include the archtest.
 5. If the archtest fails, fix the code as the failure says (see below).
-6. Before finishing, suggest the user run `go tool scaffold lint`.
+6. Before finishing, suggest the user run the scaffold's lint command.
 
-## Scaffold commands to give the user
+## Which scaffold command makes what
 
-| To add | The user runs |
+Take the exact form of each command from the guide's "Commands" section.
+
+| To add | Scaffold command |
 | --- | --- |
-| A module (one per business capability) | `go tool scaffold module <name>` |
-| An HTTP API, a store, a worker, CLI commands | `go tool scaffold adapter <module> httpapi\|store\|worker\|cli` |
-| A call from one module to another | `go tool scaffold dep <from> <to>` |
-| An event, and a reaction to it | `go tool scaffold event <module> <Event>`, `go tool scaffold subscribe <module> <from> <Event>` |
-| A background or scheduled job | `go tool scaffold job <module> <Job> [<every>]` |
-| A call to an outside service | `go tool scaffold gateway <module> <name>` |
-| A setting | `go tool scaffold setting <module> <Name> <type> [<default>]` |
-| An auth scope | `go tool scaffold scope <module> <name>` |
-| PostgreSQL, auth, tenancy, storage, Sentry, OpenAPI | `go tool scaffold enable <feature>` (once each; read its section first) |
+| A module (one per business capability) | module, with the module's name |
+| An HTTP API, a store, a worker or CLI commands | adapter, with the module and the adapter's kind |
+| A call from one module to another | dep, with both modules |
+| An event, and a reaction to it | event, then subscribe |
+| A background or scheduled job | job, with the module, the job and how often |
+| A call to an outside service | gateway, with the module and the service's name |
+| A setting | setting, with the module, name, type and default |
+| An auth scope | scope, with the module and the scope's name |
+| PostgreSQL, auth, tenancy, storage, Sentry, OpenAPI | enable, with the feature (once each; read its section first) |
 
-The guide's "Commands" section lists every command. A failed command changes
-nothing: when the user shows you its error, help them fix it and run it
-again. Never create directories
-under `internal/modules/<m>/internal/adapter/` by hand: `sync` refuses an
+A failed command changes nothing: when the user shows you its error, help
+them fix it and run it again. Never create folders under
+`internal/modules/<m>/internal/adapter/` by hand: the scaffold refuses an
 adapter it does not know.
 
 Module names say what the module does in the business (`orders`, `billing`).
@@ -70,16 +74,16 @@ refused. Events are exported, in the past tense (`OrderPaid`).
 
 | You need to | Write it in |
 | --- | --- |
-| An operation the module offers | `<m>.go` (the contract): a method on `Service`, `ctx` first, `error` last |
+| An operation the module offers | `<m>.go`, the contract: a method on `Service`, context first, error last |
 | A business rule, entity or validation | `internal/domain/` (no I/O, ever) |
-| A use case | `internal/app/service.go`, using `s.ports` |
+| A use case | `internal/app/service.go`, through the service's ports |
 | Data access | a method on the `Store` port in `internal/app/ports.go`, implemented in `internal/adapter/store/` |
 | A table change | the next numbered file in `store/schema/`; never edit one that has run |
-| A query | `store/queries/<m>.sql` for sqlc, then the user runs `go tool scaffold sync` |
-| An endpoint | `internal/adapter/httpapi/`: a route in `Register`, `httpjson.Decode`, `httpjson.Fail` |
-| Several writes made atomic | `s.ports.Tx.Do(ctx, func(ctx context.Context) error { … })` |
-| The current time | `s.now()` in the app; domain functions take the time as an argument |
-| A new ID | `uuid.NewV7()` where the entity is created |
+| A query | `store/queries/<m>.sql` for sqlc, then the user runs the scaffold's sync command |
+| An endpoint | `internal/adapter/httpapi/`: a route in `Register`, using the `httpjson` package to decode and to answer errors |
+| Several writes made atomic | the `Tx` port's `Do`, with the context it passes |
+| The current time | the app's `now` function; domain functions take the time as an argument |
+| A new ID | a version 7 UUID, made where the entity is created |
 | A value type shared between modules | `internal/kernel/<name>/`: data and pure functions only |
 
 A module never imports another module's packages except its contract, and
@@ -88,11 +92,11 @@ guide's "Where to put what".
 
 ## Generated files
 
-- Files ending in `_gen.go` or `_gen_test.go` that start with
-  `// Code generated by scaffold. DO NOT EDIT.` are generated. Never edit
-  them: the user changes them with a scaffold command, and `sync` rewrites
-  them.
-  `sqlc.yaml` and `sqlcdb/` are generated too.
+- Files whose names end in `_gen.go` or `_gen_test.go` and that start with
+  the line "Code generated by scaffold. DO NOT EDIT." are generated. Never
+  edit them: the user changes them with a scaffold command, and the
+  scaffold rewrites them. The sqlc configuration and its `sqlcdb` package
+  are generated too.
 - Everything else is yours. The scaffold creates those files once, or
   appends one declaration (a port, an event, a handler), and leaves them.
 
@@ -105,25 +109,25 @@ rule 9 io internal/modules/orders/internal/domain/domain.go:6: domain package im
     fix: the core does no I/O: declare a port (an interface) in app and implement it in an adapter, which may import it
 ```
 
-- Do what `fix:` says. If it is unclear, read the rule by its number in
-  the archtest module's `rules.md`.
+- Do what the fix says. If it is unclear, read the rule by its number in the
+  archtest module's `rules.md`.
 - Never weaken, skip or delete a check, and never edit a generated table.
 - A project may allow a specific thing (a library, a goroutine) only with an
   entry in `own` in `internal/archtest/archtest_test.go`, with a `Why`. Add
   one only when the code truly needs it, and tell the user you did: it is a
   decision for a person, not a way to make the test pass.
 
-## Starting a new service
+## A project without trellis yet
 
-Adding the scaffold to a project is the user's step: point them to the quick
-start at <https://rdmnl.github.io/trellis/>, and do not add it yourself. Once
-it is in the project, help them choose the features the
-service needs (PostgreSQL, auth, tenancy, storage) before enabling them:
-some must come in order (tenancy after postgres and auth), and no command
-turns one off again.
+If the project does not use trellis yet, send the user to the quick start in
+the [trellis docs](https://rdmnl.github.io/trellis/). Once the scaffold is in
+the project, help them choose the features the service needs (PostgreSQL,
+auth, tenancy, storage): some must come in order (tenancy after PostgreSQL
+and auth), and no command turns one off again.
 
 ## Never suggest without the user asking
 
-- `go tool scaffold eject`: it removes the scaffold and archtest for good.
+- The scaffold's eject command: it removes the scaffold and archtest for
+  good.
 - Taking over a generated file (removing its header).
-- Upgrading the scaffold or archtest version.
+- Moving to a newer scaffold or archtest version.
