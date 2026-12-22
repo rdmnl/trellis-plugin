@@ -20,6 +20,10 @@ whose `go.mod` pins the trellis scaffold, or when you start a new service
 with trellis. It defers to the guide the scaffold prints for the version the
 project pins, so it stays right as trellis changes.
 
+Claude never runs the scaffold itself: when your change needs one, it tells
+you the exact `go tool scaffold` command and what it will create, and goes
+on once you have run it. Claude writes the code and runs your tests.
+
 ## Learn more
 
 - [trellis on GitHub](https://github.com/rdmnl/trellis)
