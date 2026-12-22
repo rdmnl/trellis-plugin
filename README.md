@@ -5,13 +5,11 @@ This plugin teaches Claude Code to work in Go services built with
 where code goes, which scaffold command makes what, which files are
 generated, and how to fix an archtest failure in the code, never the rule.
 
-## Install
+## Get it
 
-In Claude Code:
-
-```text
-/plugin install trellis-go --marketplace rdmnl/trellis
-```
+In Claude Code, add the `rdmnl/trellis` marketplace and choose `trellis-go`.
+The [trellis README](https://github.com/rdmnl/trellis#claude-code-plugin)
+has the exact line.
 
 ## What it adds
 

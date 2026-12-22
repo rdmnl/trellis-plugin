@@ -24,14 +24,10 @@ tests (`go test ./...`); the user runs every `go tool scaffold` command.
 
 The guide and the rules ship with the versions the project pins, as files in
 the Go module cache. They are the source of truth and beat anything below or
-anything you remember. Find them with the standard Go toolchain:
-
-```sh
-go list -m -f '{{.Path}} {{.Dir}}' all | grep rdmnl/trellis
-```
-
-Then read `README.md` in the scaffold module's directory (the guide) and
-`rules.md` in the archtest module's directory (every rule, by number).
+anything you remember. They are in the Go module cache, under
+`github.com/rdmnl/trellis/`, at the versions `go.mod` requires: read
+`README.md` in the scaffold module's directory (the guide) and `rules.md` in
+the archtest module's directory (every rule, by number).
 Before changing a part of the service (data, auth, tenancy, jobs, events,
 gateways, configuration, errors, tests), read that section of the guide.
 Scaffold errors and archtest failures name the section or rule to read.
@@ -119,8 +115,8 @@ rule 9 io internal/modules/orders/internal/domain/domain.go:6: domain package im
 
 ## Starting a new service
 
-Installing the scaffold is the user's step: point them to the quick start at
-<https://rdmnl.github.io/trellis/>, and do not install it yourself. Once
+Adding the scaffold to a project is the user's step: point them to the quick
+start at <https://rdmnl.github.io/trellis/>, and do not add it yourself. Once
 it is in the project, help them choose the features the
 service needs (PostgreSQL, auth, tenancy, storage) before enabling them:
 some must come in order (tenancy after postgres and auth), and no command

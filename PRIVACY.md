@@ -3,7 +3,7 @@
 The trellis-go plugin collects no data.
 
 It is a set of instructions for Claude (one skill, in `skills/`). It has no
-code, hooks, servers or network access of its own, and it sends nothing to
+code, servers or network access of its own, and it sends nothing to
 the author or anyone else. It does not read, store or share your code beyond
 what Claude Code already does when you use it.
 
