@@ -18,5 +18,7 @@
     "modular-monolith",
     "ports-and-adapters"
   ],
-  "displayName": "trellis for Go"
+  "displayName": "trellis for Go",
+  "supportUrl": "https://github.com/rdmnl/trellis/issues",
+  "privacyPolicyUrl": "https://github.com/rdmnl/trellis-plugin/blob/main/PRIVACY.md"
 }
