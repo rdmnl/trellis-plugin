@@ -21,8 +21,10 @@ It is the source of truth and beats anything below or anything you remember:
 go tool scaffold docs            # the list of topics
 go tool scaffold docs <topic>    # one topic, e.g. docs gateways, docs tenancy
 go tool scaffold docs all        # the whole guide
-go run github.com/rdmnl/trellis/archtest/tools/describe   # every rule and table
 ```
+
+The rules themselves are in the topic "Checking the rules" and on
+<https://rdmnl.github.io/trellis/rules/>.
 
 Before changing a part of the service (data, auth, tenancy, jobs, events,
 gateways, configuration, errors, tests), read that topic. Scaffold errors and
@@ -91,16 +93,15 @@ only adapters call another module. For anything not listed, read
 
 ## When the archtest fails
 
-Each failure names the rule, the file and line, the fix, and where to read
-more:
+Each failure names the rule, the file and line, and the fix:
 
 ```text
 rule 9 io internal/modules/orders/internal/domain/domain.go:6: domain package imports net/http, a standard library I/O package
     fix: the core does no I/O: declare a port (an interface) in app and implement it in an adapter, which may import it
-    see: go run github.com/rdmnl/trellis/archtest/tools/describe (rule 9)
 ```
 
-- Do what `fix:` says. If it is unclear, run the `see:` command.
+- Do what `fix:` says. If it is unclear, read the rule by its number in
+  "Checking the rules" (`go tool scaffold docs`) or on the rules page.
 - Never weaken, skip or delete a check, and never edit a generated table.
 - A project may allow a specific thing (a library, a goroutine) only with an
   entry in `own` in `internal/archtest/archtest_test.go`, with a `Why`. Add
@@ -109,18 +110,12 @@ rule 9 io internal/modules/orders/internal/domain/domain.go:6: domain package im
 
 ## Starting a new service
 
-```sh
-go mod init <module-path>
-go get -tool github.com/rdmnl/trellis/scaffold@latest
-go tool scaffold init <module-path> <service>
-go tool scaffold enable postgres     # if the service keeps data
-go tool scaffold module <name>
-go test ./...
-```
-
-Ask the user which features the service needs (PostgreSQL, auth, tenancy,
-storage) before enabling them: some must come in order (tenancy after
-postgres and auth), and no command turns one off again.
+Installing the scaffold is the user's step: point them to the quick start at
+<https://rdmnl.github.io/trellis/>, and do not install it yourself. Once
+`go tool scaffold` works in the project, help them choose the features the
+service needs (PostgreSQL, auth, tenancy, storage) before enabling them:
+some must come in order (tenancy after postgres and auth), and no command
+turns one off again.
 
 ## Never without the user asking
 

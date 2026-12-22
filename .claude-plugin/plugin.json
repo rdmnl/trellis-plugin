@@ -1,6 +1,6 @@
 {
   "name": "trellis-go",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Work in Go services built with trellis: generate modules and adapters with the scaffold, put code where it belongs, and fix archtest failures in the code, never the rule.",
   "author": {
     "name": "rdmnl",
